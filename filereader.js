@@ -1,5 +1,5 @@
 class PromiseFileReader {
-    static #read (method, blob) {
+    static #read(method, blob) {
         return new Promise((resolve, reject) => {
             let reader = new FileReader();
             reader.onload = (event) => resolve(event.target.result);
@@ -7,22 +7,24 @@ class PromiseFileReader {
             reader[method](blob);
         });
     }
-    static text (blob) {
-        return PromiseFileReader.#read('readAsText', blob);
+    static text(blob) {
+        return this.#read('readAsText', blob);
     }
-    static arrayBuffer (blob) {
-        return PromiseFileReader.#read('readAsArrayBuffer', blob);
+    static arrayBuffer(blob) {
+        return this.#read('readAsArrayBuffer', blob);
     }
-    static binaryString (blob) {
-        return PromiseFileReader.#read('readAsBinaryString', blob);
+    static binaryString(blob) {
+        return this.#read('readAsBinaryString', blob);
     }
-    static dataURL (blob) {
-        return PromiseFileReader.#read('readAsDataURL', blob);
+    static dataURL(blob) {
+        return this.#read('readAsDataURL', blob);
     }
-    static json (blob) {
-        return PromiseFileReader.text(blob).then((string) => JSON.parse(string));
+    static async json(blob) {
+        const text = await this.text(blob);
+        return JSON.parse(text);
     }
-    static base64 (blob) {
-        return PromiseFileReader.dataURL(blob).then((string) => string.slice(string.indexOf(',') + 1));
+    static async base64(blob) {
+        const dataURL = await this.dataURL(blob);
+        return dataURL.slice(dataURL.indexOf(',') + 1);
     }
 }
